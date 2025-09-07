@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fallback Mechanism Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #000; color: #0f0; }
+        .log { margin: 5px 0; padding: 5px; background: #111; }
+        .success { color: #0f0; }
+        .error { color: #f00; }
+        .warning { color: #fa0; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Fallback Mechanism Deep Test</h1>
+    <div id="logs"></div>
+    
+    <script>
+        function log(type, message) {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            document.getElementById('logs').appendChild(div);
+            console.log(message);
+        }
+        
+        log('warning', '🧪 Testing document.write fallback mechanism...');
+        
+        // Test if document.write works at all
+        log('warning', 'Testing document.write with simple script...');
+    </script>
+    
+    <!-- Test broken CDN first (should fail) -->
+    <script src="https://fake-cdn-that-does-not-exist.com/nonexistent.js"></script>
+    
+    <!-- Test document.write fallback -->
+    <script>
+        // This should trigger because the fake CDN above will fail
+        if (typeof FAKE_LIBRARY === 'undefined') {
+            log('warning', '📝 Fake library not loaded, trying document.write fallback...');
+            document.write('<script>log("warning", "Document.write executed!");<\/script>');
+        }
+    </script>
+    
+    <!-- Test Three.js with real fallback -->
+    <script src="https://this-will-fail.fake/three.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            log('warning', '📝 CDN THREE.js failed, writing local fallback...');
+            document.write('<script src="lib/three.min.js"><\/script>');
+        }
+    </script>
+    
+    <script>
+        // Test after potential fallback loading
+        setTimeout(() => {
+            log('warning', '⏰ Testing library availability after fallbacks...');
+            
+            if (typeof THREE !== 'undefined') {
+                log('success', '✅ THREE is available after fallback!');
+            } else {
+                log('error', '❌ THREE still not available after fallback');
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

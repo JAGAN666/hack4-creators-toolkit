@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Test - Library Loading</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #000; color: #0f0; }
+        .log { margin: 5px 0; padding: 5px; background: #111; border-left: 3px solid #0f0; }
+        .error { border-left-color: #f00; color: #f00; }
+        .success { border-left-color: #0f0; color: #0f0; }
+        .warning { border-left-color: #fa0; color: #fa0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Test - CDN Library Loading</h1>
+    <div id="logs"></div>
+    
+    <script>
+        const logs = document.getElementById('logs');
+        
+        function log(type, message) {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logs.appendChild(div);
+            console.log(message);
+        }
+        
+        log('warning', '🚀 Starting debug test...');
+        
+        // Test each library loading step by step
+        let testStep = 0;
+        
+        function testLibraries() {
+            testStep++;
+            
+            log('warning', `📚 Test step ${testStep}: Checking library availability...`);
+            
+            // Check Three.js
+            if (typeof THREE !== 'undefined') {
+                log('success', `✅ Three.js loaded successfully - version: ${THREE.REVISION || 'unknown'}`);
+                
+                // Test basic Three.js functionality
+                try {
+                    const scene = new THREE.Scene();
+                    const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+                    const geometry = new THREE.BoxGeometry(1, 1, 1);
+                    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+                    const mesh = new THREE.Mesh(geometry, material);
+                    log('success', '✅ Three.js basic functionality working');
+                } catch (error) {
+                    log('error', `❌ Three.js functionality failed: ${error.message}`);
+                }
+            } else {
+                log('error', '❌ Three.js not loaded');
+            }
+            
+            // Check Cannon-ES
+            if (typeof CANNON !== 'undefined') {
+                log('success', '✅ Cannon-ES loaded successfully');
+                
+                try {
+                    const world = new CANNON.World();
+                    world.gravity.set(0, -9.82, 0);
+                    log('success', '✅ Cannon-ES basic functionality working');
+                } catch (error) {
+                    log('error', `❌ Cannon-ES functionality failed: ${error.message}`);
+                }
+            } else {
+                log('warning', '⚠️ Cannon-ES not loaded');
+            }
+            
+            // Check Socket.io
+            if (typeof io !== 'undefined') {
+                log('success', '✅ Socket.io loaded successfully');
+            } else {
+                log('warning', '⚠️ Socket.io not loaded');
+            }
+            
+            // Check OrbitControls
+            if (typeof THREE !== 'undefined' && THREE.OrbitControls) {
+                log('success', '✅ OrbitControls loaded successfully');
+            } else {
+                log('warning', '⚠️ OrbitControls not available');
+            }
+            
+            // Check VRButton
+            if (typeof VRButton !== 'undefined') {
+                log('success', '✅ VRButton loaded successfully');
+            } else {
+                log('warning', '⚠️ VRButton not available');
+            }
+            
+            if (testStep < 10 && typeof THREE === 'undefined') {
+                log('warning', '⏳ Waiting for libraries to load...');
+                setTimeout(testLibraries, 500);
+            } else if (typeof THREE !== 'undefined') {
+                log('success', '🎉 Library loading complete! Ready to initialize VR Studio.');
+            } else {
+                log('error', '❌ Libraries failed to load after 5 seconds');
+            }
+        }
+        
+    </script>
+    
+    <!-- Load libraries with FULL FALLBACK CHAIN: CDN → Backup CDN → LOCAL -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+    <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.158.0/build/three.min.js"><\/script>')</script>
+    <script>window.THREE || document.write('<script src="lib/three.min.js"><\/script>')</script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.min.js"></script>
+    <script>window.CANNON || document.write('<script src="https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.min.js"><\/script>')</script>
+    <script>window.CANNON || document.write('<script src="lib/cannon-es.min.js"><\/script>')</script>
+    
+    <script src="https://cdn.socket.io/4.7.0/socket.io.min.js"></script>
+    <script>window.io || document.write('<script src="lib/socket.io.min.js"><\/script>')</script>
+    
+    <!-- NOTE: OrbitControls and VRButton intentionally not loaded (not available in this Three.js version) -->
+    
+    <!-- Test AFTER libraries load -->
+    <script>
+        // Wait for all scripts to load, then test
+        window.addEventListener('load', () => {
+            log('warning', '🔄 Page fully loaded, starting library test...');
+            setTimeout(testLibraries, 100);
+        });
+    </script>
+</body>
+</html>

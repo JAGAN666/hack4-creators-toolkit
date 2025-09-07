@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple VR Studio Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #000; color: #0f0; }
+        .result { padding: 20px; margin: 20px 0; border: 2px solid #0f0; }
+        .success { border-color: #0f0; color: #0f0; }
+        .error { border-color: #f00; color: #f00; }
+        .loading { border-color: #fa0; color: #fa0; }
+        .button { background: #0f0; color: #000; border: none; padding: 15px 30px; cursor: pointer; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🎮 VR Studio Loading Test</h1>
+    
+    <div id="status" class="result loading">
+        <h2>📡 Status: Initializing...</h2>
+        <p id="message">Starting VR Studio loading tests...</p>
+    </div>
+    
+    <div id="buttons">
+        <button class="button" onclick="testBulletproofStudio()">🚀 Test Bulletproof Studio</button>
+        <button class="button" onclick="testModernLoader()">🔧 Test Modern Loader</button>
+        <button class="button" onclick="testDirectLocal()">📁 Test Direct Local</button>
+    </div>
+    
+    <div id="details" style="margin-top: 20px; font-size: 12px; color: #888;">
+        <div>User Agent: <span id="user-agent"></span></div>
+        <div>Browser: <span id="browser"></span></div>
+        <div>Time: <span id="timestamp"></span></div>
+    </div>
+    
+    <script>
+        function updateStatus(type, title, message) {
+            const status = document.getElementById('status');
+            status.className = `result ${type}`;
+            status.innerHTML = `<h2>${title}</h2><p id="message">${message}</p>`;
+        }
+        
+        function testBulletproofStudio() {
+            updateStatus('loading', '🚀 Testing Bulletproof Studio...', 'Opening bulletproof VR Studio in new window...');
+            
+            const popup = window.open('vr-studio-bulletproof.html', 'bulletproof', 'width=800,height=600');
+            
+            // Check if popup was blocked
+            setTimeout(() => {
+                if (popup && !popup.closed) {
+                    updateStatus('success', '✅ Bulletproof Studio Opened', 'Check the new window for loading results. Watch the loading progress bar and logs.');
+                } else {
+                    updateStatus('error', '❌ Popup Blocked', 'Browser blocked the popup. Try testing manually: <a href="vr-studio-bulletproof.html" target="_blank">vr-studio-bulletproof.html</a>');
+                }
+            }, 1000);
+        }
+        
+        function testModernLoader() {
+            updateStatus('loading', '🔧 Testing Modern Loader...', 'Opening modern Promise-based loader in new window...');
+            
+            const popup = window.open('modern-loading-test.html', 'modern', 'width=800,height=600');
+            
+            setTimeout(() => {
+                if (popup && !popup.closed) {
+                    updateStatus('success', '✅ Modern Loader Opened', 'Check the new window for detailed loading logs. This will show if libraries can load.');
+                } else {
+                    updateStatus('error', '❌ Popup Blocked', 'Browser blocked the popup. Try testing manually: <a href="modern-loading-test.html" target="_blank">modern-loading-test.html</a>');
+                }
+            }, 1000);
+        }
+        
+        function testDirectLocal() {
+            updateStatus('loading', '📁 Testing Direct Local...', 'Testing direct local file loading...');
+            
+            const script = document.createElement('script');
+            script.src = 'lib/three.min.js';
+            
+            script.onload = function() {
+                if (typeof THREE !== 'undefined') {
+                    try {
+                        const scene = new THREE.Scene();
+                        updateStatus('success', '✅ Direct Local Loading Success', `Three.js loaded and working! Version: ${THREE.REVISION || 'unknown'}. Scene created successfully.`);
+                    } catch (error) {
+                        updateStatus('error', '❌ Three.js Functionality Failed', `Three.js loaded but doesn't work: ${error.message}`);
+                    }
+                } else {
+                    updateStatus('error', '❌ Three.js Not Available', 'Script loaded but THREE object not defined.');
+                }
+            };
+            
+            script.onerror = function() {
+                updateStatus('error', '❌ Direct Local Failed', 'Could not load lib/three.min.js - file may not exist or be accessible.');
+            };
+            
+            document.head.appendChild(script);
+        }
+        
+        // Initialize page info
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        document.getElementById('browser').textContent = navigator.userAgentData ? 
+            navigator.userAgentData.brands.map(b => b.brand).join(', ') : 
+            'Unknown';
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+        
+        // Start with direct local test
+        setTimeout(() => {
+            updateStatus('loading', '🔄 Auto-Testing...', 'Automatically testing direct local loading...');
+            testDirectLocal();
+        }, 1000);
+    </script>
+</body>
+</html>

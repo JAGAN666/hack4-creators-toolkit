@@ -1,0 +1,199 @@
+{
+  "name": "creators-toolkit-hub-competition",
+  "version": "2.0.0",
+  "description": "Competition-Grade Creator's Toolkit Hub for Horizon Worlds Open Source Champions - Built to Win $1.5M Prize Pool",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/server.js",
+    "serve": "npm run build && npm start",
+    "dev-server": "concurrently \"npm run dev\" \"nodemon dist/server.js\"",
+    "build:production": "tsc --build --verbose",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src/**/*.ts --fix",
+    "lint:check": "eslint src/**/*.ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "validate": "npm run lint:check && npm run test && npm run build:production",
+    "prepare:submission": "npm run validate && npm run docs:generate",
+    "docs:generate": "typedoc --out docs src",
+    "horizon:build": "tsc --project tsconfig.horizon.json",
+    "horizon:deploy": "npm run horizon:build && horizon-cli deploy",
+    "ai:test": "node scripts/test-ai-integration.js",
+    "performance:test": "node scripts/performance-benchmark.js",
+    "assets:validate": "node scripts/validate-assets.js"
+  },
+  "keywords": [
+    "horizon-worlds",
+    "meta-quest", 
+    "vr",
+    "ar",
+    "creators",
+    "modular",
+    "remixable", 
+    "open-source",
+    "typescript",
+    "ai-powered",
+    "competition",
+    "educational",
+    "collaborative",
+    "physics",
+    "multiplayer",
+    "mobile-optimized",
+    "performance",
+    "community",
+    "tutorials"
+  ],
+  "author": "Creator's Toolkit Hub Competition Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/creators-toolkit-hub/competition-submission.git"
+  },
+  "homepage": "https://creators-toolkit-hub.github.io/competition-submission",
+  "dependencies": {
+    "@huggingface/inference": "^2.8.0",
+    "@huggingface/hub": "^0.15.1",
+    "@gradio/client": "^1.0.0",
+    "express": "^4.18.2",
+    "socket.io": "^4.7.4",
+    "cors": "^2.8.5",
+    "marked": "^12.0.0",
+    "highlight.js": "^11.9.0",
+    "typescript": "^5.3.0",
+    "dotenv": "^16.3.0",
+    "winston": "^3.11.0",
+    "joi": "^17.11.0",
+    "lodash": "^4.17.21",
+    "uuid": "^9.0.1",
+    "compression": "^1.7.4",
+    "helmet": "^7.1.0",
+    "rate-limiter-flexible": "^5.0.3",
+    "node-cache": "^5.1.2",
+    "ws": "^8.16.0",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.0",
+    "ffmpeg-static": "^5.2.0",
+    "three": "^0.158.0",
+    "cannon-es": "^0.20.0",
+    "performance-now": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/express": "^4.17.21",
+    "@types/cors": "^2.8.17",
+    "@types/socket.io": "^3.0.2",
+    "@types/lodash": "^4.14.202",
+    "@types/uuid": "^9.0.7",
+    "@types/compression": "^1.7.5",
+    "@types/multer": "^1.4.11",
+    "@types/three": "^0.158.0",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "prettier": "^3.1.1",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.11",
+    "ts-jest": "^29.1.1",
+    "supertest": "^6.3.3",
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.0.2",
+    "typedoc": "^0.25.6",
+    "cross-env": "^7.0.3",
+    "rimraf": "^5.0.5",
+    "cpx": "^1.5.0"
+  },
+  "optionalDependencies": {
+    "@tensorflow/tfjs": "^4.15.0",
+    "@tensorflow/tfjs-node": "^4.15.0",
+    "opencv4nodejs": "^5.6.0",
+    "node-webrtc": "^0.4.7"
+  },
+  "competition": {
+    "name": "Meta Horizon Creator Competition: Open Source Champions",
+    "category": "Remixable Worlds",
+    "miniChallenges": ["Interactive Assets", "High-Quality Tutorials"],
+    "targetPrize": "$1,000,000",
+    "submissionDeadline": "2025-09-10",
+    "features": {
+      "remixable": true,
+      "modular": true,
+      "educational": true,
+      "collaborative": true,
+      "aiPowered": true,
+      "mobileOptimized": true,
+      "openSource": true
+    },
+    "metrics": {
+      "targetWordCount": 10000,
+      "targetAssets": 15,
+      "targetTutorials": 12,
+      "targetPerformance": "90fps",
+      "targetPlatforms": ["Meta Quest", "Mobile", "Desktop VR"]
+    }
+  },
+  "horizon": {
+    "worldId": "creators-toolkit-hub-v2",
+    "version": "2.0.0",
+    "publishToLibrary": true,
+    "publicAssets": [
+      "advanced-cooking-station",
+      "ai-coding-terminal", 
+      "physics-playground",
+      "collaborative-whiteboard",
+      "music-creation-suite"
+    ],
+    "requiredPermissions": [
+      "SPAWN_ASSETS",
+      "NETWORK_SYNC",
+      "PLAYER_DATA",
+      "VOICE_CHAT",
+      "EXTERNAL_API"
+    ]
+  },
+  "ai": {
+    "services": {
+      "huggingface": {
+        "models": [
+          "meta-llama/Llama-3.1-8B-Instruct",
+          "microsoft/CodeBERT-base",
+          "sentence-transformers/all-MiniLM-L6-v2"
+        ],
+        "features": [
+          "code-analysis",
+          "content-generation", 
+          "translation",
+          "tutoring",
+          "suggestions"
+        ]
+      }
+    },
+    "apiKeys": {
+      "required": ["HUGGINGFACE_API_TOKEN"],
+      "optional": ["OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
+    }
+  },
+  "performance": {
+    "targets": {
+      "fps": 90,
+      "frameTime": "11ms",
+      "memoryLimit": "512MB",
+      "loadTime": "3s"
+    },
+    "optimization": {
+      "lodEnabled": true,
+      "adaptiveQuality": true,
+      "assetStreaming": true,
+      "textureCompression": true
+    }
+  }
+}

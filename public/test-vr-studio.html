@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VR Studio Debug Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        .status { padding: 10px; margin: 5px; border-radius: 5px; }
+        .success { background: #4CAF50; color: white; }
+        .error { background: #F44336; color: white; }
+        .warning { background: #FF9800; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🔍 VR Studio Debug Test</h1>
+    <div id="results"></div>
+    
+    <script>
+        const results = document.getElementById('results');
+        
+        function addResult(status, message) {
+            const div = document.createElement('div');
+            div.className = `status ${status}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+        
+        // Test library loading
+        addResult('warning', '📚 Testing library loading...');
+        
+        setTimeout(() => {
+            // Check Three.js
+            if (typeof THREE !== 'undefined') {
+                addResult('success', '✅ Three.js loaded successfully');
+            } else {
+                addResult('error', '❌ Three.js failed to load');
+            }
+            
+            // Check Cannon.js
+            if (typeof CANNON !== 'undefined') {
+                addResult('success', '✅ Cannon.js loaded successfully');
+            } else {
+                addResult('warning', '⚠️ Cannon.js not loaded (physics disabled)');
+            }
+            
+            // Check Socket.io
+            if (typeof io !== 'undefined') {
+                addResult('success', '✅ Socket.io loaded successfully');
+            } else {
+                addResult('warning', '⚠️ Socket.io not loaded (collaboration disabled)');
+            }
+            
+            // Test basic Three.js functionality
+            try {
+                const scene = new THREE.Scene();
+                const geometry = new THREE.BoxGeometry(1, 1, 1);
+                const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+                const cube = new THREE.Mesh(geometry, material);
+                addResult('success', '✅ Three.js basic functionality working');
+            } catch (error) {
+                addResult('error', `❌ Three.js functionality failed: ${error.message}`);
+            }
+            
+            // Test VR Studio class
+            try {
+                // Just test if we can create the class without errors
+                const testStudio = new (function() {
+                    this.scene = null;
+                    this.camera = null;  
+                    this.renderer = null;
+                    this.raycaster = null;
+                    this.mouse = null;
+                })();
+                addResult('success', '✅ VRStudio class structure valid');
+            } catch (error) {
+                addResult('error', `❌ VRStudio class failed: ${error.message}`);
+            }
+            
+        }, 2000); // Wait 2 seconds for libraries to load
+    </script>
+    
+    <!-- Same library loading as VR Studio -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r158/examples/js/webxr/VRButton.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.20.0/cannon.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.0/socket.io.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator's Toolkit Hub - Immersive 3D Experience</title>
+    
+    <!-- Core Libraries -->
+    <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.158.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://unpkg.com/three@0.158.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://unpkg.com/three@0.158.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://unpkg.com/three@0.158.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://unpkg.com/three@0.158.0/examples/js/postprocessing/BloomPass.js"></script>
+    
+    <!-- WebXR Support -->
+    <script src="https://cdn.jsdelivr.net/npm/webxr-polyfill@latest/build/webxr-polyfill.min.js"></script>
+    
+    <!-- AI & Speech Recognition -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@huggingface/inference@latest"></script>
+    
+    <!-- Socket.IO for Real-time Collaboration -->
+    <script src="https://cdn.socket.io/4.7.0/socket.io.min.js"></script>
+    
+    <!-- Monaco Editor for Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="immersive-styles.css">
+</head>
+<body>
+    <!-- Loading Screen with Stunning Animation -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-container">
+            <div class="holographic-logo">
+                <div class="logo-3d">🚀</div>
+                <div class="logo-text">Creator's Toolkit Hub</div>
+                <div class="logo-subtitle">Immersive VR Development Platform</div>
+            </div>
+            <div class="loading-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="loading-text" id="loadingText">Initializing 3D Environment...</div>
+            </div>
+            <div class="loading-features">
+                <div class="feature-item">🤖 AI-Powered World Generation</div>
+                <div class="feature-item">🎮 Real-time Collaboration</div>
+                <div class="feature-item">📱 Mobile AR Integration</div>
+                <div class="feature-item">⚡ WebXR Support</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main 3D Canvas -->
+    <canvas id="mainCanvas" class="main-canvas"></canvas>
+    
+    <!-- Floating UI Panels -->
+    <div id="uiPanels" class="ui-panels hidden">
+        <!-- Voice Command Interface -->
+        <div class="ui-panel voice-panel" id="voicePanel">
+            <div class="panel-header">
+                <span class="panel-icon">🎤</span>
+                <span class="panel-title">Voice Commands</span>
+                <button class="panel-minimize">−</button>
+            </div>
+            <div class="panel-content">
+                <button id="voiceButton" class="voice-button">
+                    <span class="voice-icon">🎤</span>
+                    <span class="voice-text">Click to speak</span>
+                </button>
+                <div class="voice-feedback" id="voiceFeedback">
+                    Say: "Create a medieval castle" or "Add physics playground"
+                </div>
+                <div class="voice-history" id="voiceHistory"></div>
+            </div>
+        </div>
+
+        <!-- AI World Builder Panel -->
+        <div class="ui-panel ai-panel" id="aiPanel">
+            <div class="panel-header">
+                <span class="panel-icon">🤖</span>
+                <span class="panel-title">AI World Builder</span>
+                <button class="panel-minimize">−</button>
+            </div>
+            <div class="panel-content">
+                <div class="ai-input-area">
+                    <input type="text" id="aiPrompt" placeholder="Describe your world: 'A floating island with waterfalls and crystal caves'" class="ai-input">
+                    <button id="generateWorld" class="ai-generate-btn">Generate World</button>
+                </div>
+                <div class="ai-suggestions">
+                    <div class="suggestion-item" onclick="setAIPrompt('Cyberpunk city with neon lights and flying cars')">🌃 Cyberpunk City</div>
+                    <div class="suggestion-item" onclick="setAIPrompt('Enchanted forest with magical creatures and glowing trees')">🧚 Enchanted Forest</div>
+                    <div class="suggestion-item" onclick="setAIPrompt('Space station with zero gravity physics playground')">🚀 Space Station</div>
+                    <div class="suggestion-item" onclick="setAIPrompt('Underwater palace with coral reefs and sea creatures')">🏰 Underwater Palace</div>
+                </div>
+                <div class="ai-status" id="aiStatus">Ready to create amazing worlds!</div>
+            </div>
+        </div>
+
+        <!-- Real-time Collaboration Panel -->
+        <div class="ui-panel collaboration-panel" id="collabPanel">
+            <div class="panel-header">
+                <span class="panel-icon">👥</span>
+                <span class="panel-title">Live Collaboration</span>
+                <span class="online-count" id="onlineCount">1 online</span>
+                <button class="panel-minimize">−</button>
+            </div>
+            <div class="panel-content">
+                <div class="collaborators-list" id="collaboratorsList">
+                    <div class="collaborator-item self">
+                        <div class="avatar">🎨</div>
+                        <div class="name">You</div>
+                        <div class="status">Building</div>
+                    </div>
+                </div>
+                <div class="collab-actions">
+                    <button class="collab-btn" onclick="shareScreen()">📺 Share Screen</button>
+                    <button class="collab-btn" onclick="inviteCollaborators()">➕ Invite</button>
+                </div>
+                <div class="chat-area">
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                        <button onclick="sendChatMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile AR Panel -->
+        <div class="ui-panel ar-panel" id="arPanel">
+            <div class="panel-header">
+                <span class="panel-icon">📱</span>
+                <span class="panel-title">AR Preview</span>
+                <button class="panel-minimize">−</button>
+            </div>
+            <div class="panel-content">
+                <div class="ar-preview" id="arPreview">
+                    <video id="arVideo" class="ar-video" style="display: none;"></video>
+                    <canvas id="arCanvas" class="ar-canvas"></canvas>
+                </div>
+                <div class="ar-controls">
+                    <button id="startAR" class="ar-btn">📱 Start AR Preview</button>
+                    <button id="captureAR" class="ar-btn">📸 Capture</button>
+                </div>
+                <div class="ar-instructions">
+                    Point your camera to see your VR world overlaid in reality!
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D World Builder Tools -->
+        <div class="ui-panel tools-panel" id="toolsPanel">
+            <div class="panel-header">
+                <span class="panel-icon">🛠️</span>
+                <span class="panel-title">3D Builder Tools</span>
+                <button class="panel-minimize">−</button>
+            </div>
+            <div class="panel-content">
+                <div class="tool-categories">
+                    <div class="tool-category active" data-category="objects">Objects</div>
+                    <div class="tool-category" data-category="environments">Environments</div>
+                    <div class="tool-category" data-category="effects">Effects</div>
+                    <div class="tool-category" data-category="physics">Physics</div>
+                </div>
+                <div class="tools-grid" id="toolsGrid">
+                    <!-- Tools will be populated by JavaScript -->
+                </div>
+                <div class="selected-tool" id="selectedTool">
+                    <span class="tool-name">Select a tool</span>
+                    <span class="tool-description">Choose from the grid above</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Monitor -->
+        <div class="ui-panel performance-panel" id="performancePanel">
+            <div class="panel-header">
+                <span class="panel-icon">⚡</span>
+                <span class="panel-title">Performance</span>
+                <button class="panel-minimize">−</button>
+            </div>
+            <div class="panel-content">
+                <div class="metric-grid">
+                    <div class="metric">
+                        <div class="metric-value" id="fpsValue">60</div>
+                        <div class="metric-label">FPS</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="memoryValue">--</div>
+                        <div class="metric-label">Memory MB</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="objectsValue">0</div>
+                        <div class="metric-label">Objects</div>
+                    </div>
+                </div>
+                <div class="optimization-status">
+                    <div class="optimization-item">
+                        <span class="opt-name">WebXR Ready</span>
+                        <span class="opt-status">✅</span>
+                    </div>
+                    <div class="optimization-item">
+                        <span class="opt-name">Mobile Optimized</span>
+                        <span class="opt-status">✅</span>
+                    </div>
+                    <div class="optimization-item">
+                        <span class="opt-name">AI Accelerated</span>
+                        <span class="opt-status">✅</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container" id="fabContainer">
+        <button class="fab main-fab" onclick="toggleFABMenu()">
+            <span class="fab-icon">⚙️</span>
+        </button>
+        <button class="fab sub-fab" onclick="enterVRMode()" style="--delay: 0.1s">
+            <span class="fab-icon">🥽</span>
+            <span class="fab-tooltip">Enter VR</span>
+        </button>
+        <button class="fab sub-fab" onclick="saveProject()" style="--delay: 0.2s">
+            <span class="fab-icon">💾</span>
+            <span class="fab-tooltip">Save</span>
+        </button>
+        <button class="fab sub-fab" onclick="deployToHorizon()" style="--delay: 0.3s">
+            <span class="fab-icon">🚀</span>
+            <span class="fab-tooltip">Deploy</span>
+        </button>
+        <button class="fab sub-fab" onclick="shareProject()" style="--delay: 0.4s">
+            <span class="fab-icon">🔗</span>
+            <span class="fab-tooltip">Share</span>
+        </button>
+    </div>
+
+    <!-- Immersive Menu Overlay -->
+    <div class="menu-overlay" id="menuOverlay">
+        <div class="menu-3d">
+            <div class="menu-item" onclick="showWelcomeExperience()">
+                <div class="menu-icon">🌟</div>
+                <div class="menu-text">Welcome Experience</div>
+            </div>
+            <div class="menu-item" onclick="loadDemoWorld('ai-gallery')">
+                <div class="menu-icon">🎨</div>
+                <div class="menu-text">AI Art Gallery</div>
+            </div>
+            <div class="menu-item" onclick="loadDemoWorld('physics-lab')">
+                <div class="menu-icon">⚗️</div>
+                <div class="menu-text">Physics Laboratory</div>
+            </div>
+            <div class="menu-item" onclick="loadDemoWorld('concert-hall')">
+                <div class="menu-icon">🎵</div>
+                <div class="menu-text">Concert Hall</div>
+            </div>
+            <div class="menu-item" onclick="startTutorial()">
+                <div class="menu-icon">🎓</div>
+                <div class="menu-text">Interactive Tutorials</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Messages -->
+    <div class="status-messages" id="statusMessages"></div>
+
+    <!-- Main JavaScript Application -->
+    <script src="immersive-engine.js"></script>
+    
+    <script>
+        // Initialize the immersive application
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Starting Immersive Creator\'s Toolkit Hub...');
+            window.ImmersiveApp = new ImmersiveCreatorHub();
+            window.ImmersiveApp.initialize();
+        });
+    </script>
+</body>
+</html>

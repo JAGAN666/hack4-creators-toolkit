@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manual Deep Debug Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #000; color: #0f0; }
+        .log { margin: 5px 0; padding: 5px; background: #111; }
+        .success { color: #0f0; }
+        .error { color: #f00; }
+        .warning { color: #fa0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Manual Deep Debug Test</h1>
+    <div id="logs"></div>
+    
+    <script>
+        function log(type, message) {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            document.getElementById('logs').appendChild(div);
+            console.log(message);
+        }
+        
+        log('warning', '🚀 Starting manual debug...');
+        
+        // Test direct script loading
+        function testDirectLoading() {
+            log('warning', '📚 Testing direct local file loading...');
+            
+            const script = document.createElement('script');
+            script.src = 'lib/three.min.js';
+            
+            script.onload = function() {
+                log('success', '✅ Direct Three.js loading successful!');
+                
+                if (typeof THREE !== 'undefined') {
+                    log('success', `✅ THREE object available, version: ${THREE.REVISION || 'unknown'}`);
+                    testThreeJS();
+                } else {
+                    log('error', '❌ THREE object not defined after loading');
+                }
+            };
+            
+            script.onerror = function(error) {
+                log('error', `❌ Failed to load lib/three.min.js: ${error}`);
+            };
+            
+            document.head.appendChild(script);
+        }
+        
+        function testThreeJS() {
+            try {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+                const geometry = new THREE.BoxGeometry(1, 1, 1);
+                log('success', '✅ Three.js functionality confirmed working!');
+            } catch (error) {
+                log('error', `❌ Three.js functionality failed: ${error.message}`);
+            }
+        }
+        
+        // Start test
+        setTimeout(testDirectLoading, 100);
+    </script>
+</body>
+</html>

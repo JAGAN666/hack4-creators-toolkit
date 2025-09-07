@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Modern Promise-Based Script Loading Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #000; color: #0f0; }
+        .log { margin: 5px 0; padding: 5px; background: #111; border-left: 3px solid #0f0; }
+        .success { border-left-color: #0f0; color: #0f0; }
+        .error { border-left-color: #f00; color: #f00; }
+        .warning { border-left-color: #fa0; color: #fa0; }
+        .info { border-left-color: #09f; color: #09f; }
+        #progress { margin: 20px 0; padding: 15px; background: #333; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Modern Script Loading System Test</h1>
+    <div id="progress">
+        <div>Status: <span id="status">Initializing...</span></div>
+        <div>Progress: <span id="progress-text">0/3</span></div>
+    </div>
+    <div id="logs"></div>
+    
+    <script>
+        class ModernScriptLoader {
+            constructor() {
+                this.logs = document.getElementById('logs');
+                this.status = document.getElementById('status');
+                this.progressText = document.getElementById('progress-text');
+                
+                this.log('info', '🏗️ ModernScriptLoader initialized');
+            }
+            
+            log(type, message) {
+                const div = document.createElement('div');
+                div.className = `log ${type}`;
+                div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                this.logs.appendChild(div);
+                console.log(message);
+            }
+            
+            updateStatus(status, progress = null) {
+                this.status.textContent = status;
+                if (progress) {
+                    this.progressText.textContent = progress;
+                }
+                this.log('info', `📊 Status: ${status}`);
+            }
+            
+            async loadScript(name, urls) {
+                this.log('warning', `📥 Loading ${name}...`);
+                
+                for (let i = 0; i < urls.length; i++) {
+                    const url = urls[i];
+                    const source = url.startsWith('http') ? 'CDN' : 'Local';
+                    
+                    try {
+                        this.log('info', `🔄 Trying ${name} from ${source}: ${url}`);
+                        
+                        await this.loadSingleScript(url);
+                        
+                        // Verify the library loaded correctly
+                        const verification = this.verifyLibrary(name);
+                        if (verification.success) {
+                            this.log('success', `✅ ${name} loaded successfully from ${source}!`);
+                            this.log('success', `   ${verification.message}`);
+                            return { success: true, source, url };
+                        } else {
+                            this.log('error', `❌ ${name} loaded but verification failed: ${verification.message}`);
+                        }
+                        
+                    } catch (error) {
+                        this.log('error', `❌ Failed to load ${name} from ${source}: ${error.message}`);
+                    }
+                }
+                
+                this.log('error', `❌ ${name} failed to load from all sources`);
+                return { success: false, source: null, url: null };
+            }
+            
+            loadSingleScript(src) {
+                return new Promise((resolve, reject) => {
+                    // Check if already loaded
+                    const existingScript = document.querySelector(`script[src="${src}"]`);
+                    if (existingScript) {
+                        resolve();
+                        return;
+                    }
+                    
+                    const script = document.createElement('script');
+                    script.src = src;
+                    
+                    const timeout = setTimeout(() => {
+                        reject(new Error('Script loading timeout (10s)'));
+                    }, 10000);
+                    
+                    script.onload = () => {
+                        clearTimeout(timeout);
+                        resolve();
+                    };
+                    
+                    script.onerror = () => {
+                        clearTimeout(timeout);
+                        reject(new Error(`Failed to load: ${src}`));
+                    };
+                    
+                    document.head.appendChild(script);
+                });
+            }
+            
+            verifyLibrary(name) {
+                switch (name) {
+                    case 'Three.js':
+                        if (typeof THREE !== 'undefined') {
+                            try {
+                                const scene = new THREE.Scene();
+                                return { 
+                                    success: true, 
+                                    message: `THREE available, version r${THREE.REVISION || 'unknown'}. Basic functionality confirmed.`
+                                };
+                            } catch (error) {
+                                return { 
+                                    success: false, 
+                                    message: `THREE object exists but functionality broken: ${error.message}`
+                                };
+                            }
+                        }
+                        return { success: false, message: 'THREE object not defined' };
+                        
+                    case 'Cannon-ES':
+                        if (typeof CANNON !== 'undefined') {
+                            try {
+                                const world = new CANNON.World();
+                                return { 
+                                    success: true, 
+                                    message: 'CANNON available and functional'
+                                };
+                            } catch (error) {
+                                return { 
+                                    success: false, 
+                                    message: `CANNON object exists but broken: ${error.message}`
+                                };
+                            }
+                        }
+                        return { success: false, message: 'CANNON object not defined' };
+                        
+                    case 'Socket.io':
+                        if (typeof io !== 'undefined') {
+                            return { 
+                                success: true, 
+                                message: 'io function available'
+                            };
+                        }
+                        return { success: false, message: 'io function not defined' };
+                        
+                    default:
+                        return { success: false, message: `Unknown library: ${name}` };
+                }
+            }
+            
+            async loadAllLibraries() {
+                this.updateStatus('Loading libraries...', '0/3');
+                
+                const libraries = [
+                    {
+                        name: 'Three.js',
+                        urls: [
+                            'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js',
+                            'https://unpkg.com/three@0.158.0/build/three.min.js',  
+                            'lib/three.min.js'
+                        ]
+                    },
+                    {
+                        name: 'Cannon-ES',
+                        urls: [
+                            'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.min.js',
+                            'https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.min.js',
+                            'lib/cannon-es.min.js'
+                        ]
+                    },
+                    {
+                        name: 'Socket.io',
+                        urls: [
+                            'https://cdn.socket.io/4.7.0/socket.io.min.js',
+                            'lib/socket.io.min.js'
+                        ]
+                    }
+                ];
+                
+                const results = {};
+                let loaded = 0;
+                
+                for (const library of libraries) {
+                    this.updateStatus(`Loading ${library.name}...`, `${loaded}/3`);
+                    
+                    const result = await this.loadScript(library.name, library.urls);
+                    results[library.name] = result;
+                    
+                    if (result.success) {
+                        loaded++;
+                    }
+                    
+                    this.updateStatus(`Loaded ${library.name}`, `${loaded}/3`);
+                }
+                
+                // Final summary
+                this.updateStatus('Loading complete', `${loaded}/3`);
+                this.log('info', '📋 Final Summary:');
+                
+                Object.entries(results).forEach(([name, result]) => {
+                    if (result.success) {
+                        this.log('success', `✅ ${name}: Loaded from ${result.source}`);
+                    } else {
+                        this.log('error', `❌ ${name}: Failed to load`);
+                    }
+                });
+                
+                if (loaded === 3) {
+                    this.log('success', '🎉 All libraries loaded successfully!');
+                    this.testVRStudio();
+                } else if (loaded > 0) {
+                    this.log('warning', `⚠️ Partial success: ${loaded}/3 libraries loaded`);
+                    this.testVRStudio();
+                } else {
+                    this.log('error', '❌ No libraries could be loaded');
+                }
+            }
+            
+            testVRStudio() {
+                this.log('info', '🎮 Testing basic VR Studio functionality...');
+                
+                if (typeof THREE === 'undefined') {
+                    this.log('error', '❌ Cannot test VR Studio - Three.js not available');
+                    return;
+                }
+                
+                try {
+                    // Create basic scene
+                    const scene = new THREE.Scene();
+                    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                    const geometry = new THREE.BoxGeometry(1, 1, 1);
+                    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+                    const cube = new THREE.Mesh(geometry, material);
+                    scene.add(cube);
+                    
+                    this.log('success', '✅ Basic Three.js scene creation successful');
+                    
+                    // Test physics if available
+                    if (typeof CANNON !== 'undefined') {
+                        const world = new CANNON.World();
+                        world.gravity.set(0, -9.82, 0);
+                        this.log('success', '✅ Physics simulation ready');
+                    }
+                    
+                    // Test socket connection if available
+                    if (typeof io !== 'undefined') {
+                        this.log('success', '✅ Socket.io ready for collaboration');
+                    }
+                    
+                    this.log('success', '🎉 VR Studio basic functionality confirmed!');
+                    
+                } catch (error) {
+                    this.log('error', `❌ VR Studio test failed: ${error.message}`);
+                }
+            }
+        }
+        
+        // Start loading when page is ready
+        window.addEventListener('load', () => {
+            const loader = new ModernScriptLoader();
+            loader.loadAllLibraries();
+        });
+    </script>
+</body>
+</html>

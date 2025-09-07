@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple VR Test - Fixed Version</title>
+    <style>
+        body { margin: 0; font-family: Arial; background: #000; color: white; }
+        #loading { 
+            position: absolute; top: 50%; left: 50%; 
+            transform: translate(-50%, -50%); 
+            text-align: center; 
+        }
+        #vr-container { width: 100vw; height: 100vh; }
+        #status { 
+            position: absolute; top: 10px; left: 10px; 
+            background: rgba(0,0,0,0.8); padding: 10px; 
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">
+        <h2>🚀 Loading Simple VR Test...</h2>
+        <p id="progress">Waiting for libraries...</p>
+    </div>
+    
+    <div id="vr-container"></div>
+    <div id="status">Status: Loading...</div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+    <script>
+        class SimpleVRTest {
+            constructor() {
+                console.log('🎯 SimpleVRTest constructor called');
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                
+                // Wait for libraries instead of immediate init
+                this.waitAndInit();
+            }
+            
+            async waitAndInit() {
+                console.log('⏳ Waiting for Three.js...');
+                const progress = document.getElementById('progress');
+                
+                // Wait for Three.js to load
+                let attempts = 0;
+                while (typeof THREE === 'undefined' && attempts < 50) {
+                    progress.textContent = `Loading Three.js... (${attempts}/50)`;
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    attempts++;
+                }
+                
+                if (typeof THREE === 'undefined') {
+                    progress.textContent = '❌ Failed to load Three.js';
+                    document.getElementById('status').textContent = 'Status: Failed';
+                    return;
+                }
+                
+                progress.textContent = '✅ Three.js loaded, initializing...';
+                await this.init();
+            }
+            
+            async init() {
+                console.log('🚀 Initializing simple VR test...');
+                
+                try {
+                    // Create scene
+                    this.scene = new THREE.Scene();
+                    this.scene.background = new THREE.Color(0x87CEEB);
+                    
+                    // Create camera
+                    this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                    this.camera.position.set(0, 1.6, 5);
+                    
+                    // Create renderer
+                    this.renderer = new THREE.WebGLRenderer();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                    document.getElementById('vr-container').appendChild(this.renderer.domElement);
+                    
+                    // Add a simple cube
+                    const geometry = new THREE.BoxGeometry(1, 1, 1);
+                    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+                    const cube = new THREE.Mesh(geometry, material);
+                    this.scene.add(cube);
+                    
+                    // Add lighting
+                    const light = new THREE.DirectionalLight(0xffffff, 1);
+                    light.position.set(10, 10, 10);
+                    this.scene.add(light);
+                    
+                    // Start render loop
+                    this.animate();
+                    
+                    // Hide loading screen
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('status').textContent = 'Status: ✅ Running Successfully!';
+                    
+                    console.log('✅ Simple VR test initialized successfully!');
+                    
+                } catch (error) {
+                    console.error('❌ Initialization failed:', error);
+                    document.getElementById('progress').textContent = `❌ Failed: ${error.message}`;
+                    document.getElementById('status').textContent = 'Status: ❌ Error';
+                }
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+        
+        // Start the test when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🎯 DOM loaded, starting SimpleVRTest');
+            new SimpleVRTest();
+        });
+    </script>
+</body>
+</html>
